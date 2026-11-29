@@ -27,7 +27,19 @@ SPI_HandleTypeDef *Vfd_hspi;
 TIM_HandleTypeDef *Vfd_htim;
 
 // Display map
-// TODO: Create here
+uint8_t char_map[12] = {0b00111111,   // 0 numeral
+                        0b00000110,   // 1 numeral
+                        0b01011011,   // 2 numeral
+                        0b01001111,   // 3 numeral
+                        0b01100110,   // 4 numeral
+                        0b01101101,   // 5 numeral
+                        0b01111101,   // 6 numeral
+                        0b00000111,   // 7 numeral
+                        0b01111111,   // 8 numeral
+                        0b01101111,   // 9 numeral
+                        0b01000000,   // Minus sign (entry 11)
+                        0b00000000    // Blank sign (entry 12)
+};
 
 // Buffer for SPI communication 
 uint8_t Vfd_SPI_buffer[SPI_BUFFER_SIZE];
@@ -85,40 +97,45 @@ void IV18_update_display(uint8_t _hours, uint8_t _minutes, uint8_t _seconds)
   uint8_t seconds_uni = _seconds - (seconds_dec * 10);
 
   if (digit_n == 0) {
-    numeral = hours_dec;
+    numeral = char_map[hours_dec];
     digit_n++;
   } else if (digit_n == 1) {
-    numeral = hours_uni;
+    numeral = char_map[hours_uni];
     digit_n++;
   } else if (digit_n == 2) {
-    numeral = IV18_DOT_SIGN;
+    numeral = char_map[IV18_DOT_SIGN];  // Dot sign
     digit_n++;
   } else if (digit_n == 3) {
-    numeral = minutes_dec;
+    numeral = char_map[minutes_dec];
     digit_n++;
   } else if (digit_n == 4) {
-    numeral = minutes_uni;
+    numeral = char_map[minutes_uni];
     digit_n++;
   } else if (digit_n == 5) {
-    numeral = IV18_DOT_SIGN;
+    numeral = char_map[IV18_DOT_SIGN];
     digit_n++;
   } else if (digit_n == 6) {
-    numeral = seconds_dec;
+    numeral = char_map[seconds_dec];
     digit_n++;
   } else if (digit_n == 7) {
-    numeral = seconds_uni;
+    numeral = char_map[seconds_uni];
     digit_n++;
   } else if (digit_n == 8) {
-    numeral = IV18_BLANK_SIGN;
+    numeral = char_map[IV18_BLANK_SIGN];
     digit_n = 0;
   }
 
   // Create the driver output based on the current digit and the output number
+  driver = (uint32_t) numeral & 0xFF;
+  driver |= ((uint32_t) 0x1) << (digit_n + 11);
+  driver &= 0x000FFFFF;
+
 
   // Compose the SPI buffer
-  Vfd_SPI_buffer[0] = (uint8_t) (driver);
-  Vfd_SPI_buffer[1] = (uint8_t) (driver);
-  Vfd_SPI_buffer[2] = (uint8_t) (driver);
+
+  Vfd_SPI_buffer[0] = (uint8_t) (driver >> 16);
+  Vfd_SPI_buffer[1] = (uint8_t) (driver >> 8);
+  Vfd_SPI_buffer[2] = (uint8_t) driver;
 
   // Toggle the blanking driver to avoid ghosting
   HAL_GPIO_WritePin(BLANK_EN_GPIO_Port, BLANK_EN_Pin, GPIO_PIN_SET);
