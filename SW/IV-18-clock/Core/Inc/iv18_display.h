@@ -31,6 +31,7 @@ extern "C" {
 /* Types ---------------------------------------------------------------------*/
 #define SPI_BUFFER_SIZE 3
 #define IV18_DOT_SIGN 0xA
+#define IV18_BLANK_SIGN 0xB
 
 
 

@@ -62,7 +62,7 @@ void GPS_Init(UART_HandleTypeDef *_huart, DMA_HandleTypeDef *_hdma_usart_rx)
 
 void GPS_Start()
 {
-  HAL_UARTEx_ReceiveToIdle_DMA(GPS_huart, GPS_buffer_struct.buffer[GPS_buffer_struct.active_buffer], UART_BUFFER_SIZE-1);
+  HAL_UARTEx_ReceiveToIdle_DMA(GPS_huart, (uint8_t*) GPS_buffer_struct.buffer[GPS_buffer_struct.active_buffer], UART_BUFFER_SIZE-1);
   __HAL_DMA_DISABLE_IT(GPS_hdma_usart_rx, DMA_IT_HT);
 }
 

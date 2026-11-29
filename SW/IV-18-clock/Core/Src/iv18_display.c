@@ -36,7 +36,7 @@ uint8_t Vfd_SPI_buffer[SPI_BUFFER_SIZE];
 
 
 
-void Vfd_init(SPI_HandleTypeDef *_hspi, TIM_HandleTypeDef *_htim)
+void IV18_init(SPI_HandleTypeDef *_hspi, TIM_HandleTypeDef *_htim)
 {
   // Save the SPI handler
   Vfd_hspi = _hspi;
@@ -56,10 +56,10 @@ void Vfd_init(SPI_HandleTypeDef *_hspi, TIM_HandleTypeDef *_htim)
 
 
 
-void Vfd_update_display(uint8_t _hours, uint8_t _minutes, uint8_t _seconds)
+void IV18_update_display(uint8_t _hours, uint8_t _minutes, uint8_t _seconds)
 {
   // Buffer static variable to track the current digit
-  static digit_n = 0;
+  static uint8_t digit_n = 0;
   // Buffer variables for the driver
   uint32_t driver = 0;
   // Buffer variable for output number
@@ -84,45 +84,44 @@ void Vfd_update_display(uint8_t _hours, uint8_t _minutes, uint8_t _seconds)
   uint8_t seconds_dec = _seconds / 10;
   uint8_t seconds_uni = _seconds - (seconds_dec * 10);
 
-  if digit_n == 0 {
-    output_number = hours_dec;
-    ditig_n++;
-    else if digit_n == 1 {
-    output_number = hours_uni;
-    ditig_n++;
-    else if digit_n == 2 {
-    output_number = IV18_DOT_SIGN;
-    ditig_n++;
-    else if digit_n == 3 {
-    output_number = minutes_dec;
-    ditig_n++;
-    else if digit_n == 4 {
-    output_number = minutes_uni;
-    ditig_n++;
-    else if digit_n == 5 {
-    output_number = IV18_DOT_SIGN;
-    ditig_n++;
-    else if digit_n == 6 {
-    output_number = seconds_dec;
-    ditig_n++;
-    else if digit_n == 7 {
-    output_number = seconds_uni;
-    ditig_n++;
-    else if digit_n == 8 {
-    output_number = IV18_BLANK_SIGN;
-    ditig_n = 0;
+  if (digit_n == 0) {
+    numeral = hours_dec;
+    digit_n++;
+  } else if (digit_n == 1) {
+    numeral = hours_uni;
+    digit_n++;
+  } else if (digit_n == 2) {
+    numeral = IV18_DOT_SIGN;
+    digit_n++;
+  } else if (digit_n == 3) {
+    numeral = minutes_dec;
+    digit_n++;
+  } else if (digit_n == 4) {
+    numeral = minutes_uni;
+    digit_n++;
+  } else if (digit_n == 5) {
+    numeral = IV18_DOT_SIGN;
+    digit_n++;
+  } else if (digit_n == 6) {
+    numeral = seconds_dec;
+    digit_n++;
+  } else if (digit_n == 7) {
+    numeral = seconds_uni;
+    digit_n++;
+  } else if (digit_n == 8) {
+    numeral = IV18_BLANK_SIGN;
+    digit_n = 0;
   }
 
   // Create the driver output based on the current digit and the output number
 
   // Compose the SPI buffer
-  Vfd_SPI_buffer[0] = (uint8_t) (((driver_2 & 0x0F) << 4) | (driver_1 >> 16));
-  Vfd_SPI_buffer[1] = (uint8_t) (driver >> 8);
+  Vfd_SPI_buffer[0] = (uint8_t) (driver);
+  Vfd_SPI_buffer[1] = (uint8_t) (driver);
   Vfd_SPI_buffer[2] = (uint8_t) (driver);
 
   // Toggle the blanking driver to avoid ghosting
   HAL_GPIO_WritePin(BLANK_EN_GPIO_Port, BLANK_EN_Pin, GPIO_PIN_SET);
-  HAL_Delay_Microseconds(10);
   // Send data to screen
   HAL_SPI_Transmit_IT(Vfd_hspi, Vfd_SPI_buffer, SPI_BUFFER_SIZE);
 }

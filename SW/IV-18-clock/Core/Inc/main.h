@@ -38,6 +38,7 @@ extern "C" {
 #include "string.h"
 #include "gps_parser.h"
 #include "timezone_dst.h"
+#include "iv18_display.h"
 
 /* USER CODE END Includes */
 
