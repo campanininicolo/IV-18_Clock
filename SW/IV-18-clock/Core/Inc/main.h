@@ -37,6 +37,7 @@ extern "C" {
 #include "stdint.h"
 #include "string.h"
 #include "gps_parser.h"
+#include "timezone_dst.h"
 
 /* USER CODE END Includes */
 
@@ -55,8 +56,6 @@ extern "C" {
 
 /* USER CODE END EM */
 
-void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
-
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -71,6 +70,8 @@ void Error_Handler(void);
 #define LED_GPIO_Port GPIOA
 #define LATCH_EN_Pin GPIO_PIN_6
 #define LATCH_EN_GPIO_Port GPIOA
+#define BLANK_EN_Pin GPIO_PIN_8
+#define BLANK_EN_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 

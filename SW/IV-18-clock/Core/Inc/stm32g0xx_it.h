@@ -53,7 +53,6 @@ void PendSV_Handler(void);
 void SysTick_Handler(void);
 void RCC_IRQHandler(void);
 void DMA1_Channel1_IRQHandler(void);
-void TIM1_BRK_UP_TRG_COM_IRQHandler(void);
 void TIM17_IRQHandler(void);
 void SPI1_IRQHandler(void);
 void USART1_IRQHandler(void);
